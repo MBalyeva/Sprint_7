@@ -1,0 +1,9 @@
+/target/
+/.allure/
+/.idea/
+*.iml
+/run-*.log
+/cleanup-first-run.log
+/allure-build.log
+/evidence/
+/ACCEPTANCE.md
