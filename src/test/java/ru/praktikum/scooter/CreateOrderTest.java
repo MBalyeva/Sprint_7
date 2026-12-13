@@ -1,28 +1,35 @@
 package ru.praktikum.scooter;
 
 import io.restassured.response.Response;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import java.util.stream.Stream;
 
-@RunWith(Parameterized.class)
 public class CreateOrderTest {
-    @Parameterized.Parameters(name = "Цвет: {0}") public static Collection<Object[]> cases() { return Arrays.asList(new Object[][] {
-            {"BLACK", Collections.singletonList("BLACK")}, {"GREY", Collections.singletonList("GREY")},
-            {"BLACK и GREY", Arrays.asList("BLACK", "GREY")}, {"поле отсутствует", null}, {"пустой список", Collections.emptyList()}
-    }); }
-    private final List<String> colors;
+
     private final Api api = new Api();
-    public CreateOrderTest(String name, List<String> colors) { this.colors = colors; }
-    @Test public void createsOrder() {
-        Map<String,Object> order = Data.order();
-        if (colors != null) order.put("color", colors);
-        Response response = api.createOrder(order);
+
+    public static Stream<Arguments> cases() {
+        return Stream.of(
+                Arguments.of("BLACK", Collections.singletonList("BLACK")),
+                Arguments.of("GREY", Collections.singletonList("GREY")),
+                Arguments.of("BLACK и GREY", Arrays.asList("BLACK", "GREY")),
+                Arguments.of("поле отсутствует", null),
+                Arguments.of("пустой список", Collections.emptyList())
+        );
+    }
+
+    @ParameterizedTest(name = "Цвет: {0}")
+    @MethodSource("cases")
+    @DisplayName("Заказ можно создать")
+    public void createsOrder(String name, List<String> colors) {
+        Response response = api.createOrder(Data.order(colors));
         Checks.orderCreated(response);
     }
 }

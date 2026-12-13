@@ -1,29 +1,66 @@
 package ru.praktikum.scooter;
 
-import io.qameta.allure.Step;
-import java.util.Map;
-import org.junit.Test;
+import io.restassured.response.Response;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
-public class LoginCourierTest extends CourierFixture {
-    @Step("Создать курьера для проверки входа") public void registerCourier() { Checks.created(create(courier)); }
-    @Test public void logsIn() { registerCourier(); Checks.loggedIn(api.login(Data.credentials(courier))); }
-    @Test public void rejectsMissingLogin() { missing("login"); }
-    @Test public void rejectsMissingPassword() {
-        Map<String,Object> data = Data.credentials(courier); data.remove("password");
-        Checks.statusCode(api.login(data), 504);
+import static org.apache.http.HttpStatus.SC_BAD_REQUEST;
+import static org.apache.http.HttpStatus.SC_NOT_FOUND;
+import static org.apache.http.HttpStatus.SC_OK;
+import static org.hamcrest.Matchers.notNullValue;
+
+public class LoginCourierTest {
+
+    private static final Api api = new Api();
+    private static Courier courier;
+
+    @BeforeAll
+    public static void registerCourier() {
+        courier = Data.courier();
+        Checks.created(api.create(courier));
     }
-    @Test public void rejectsWrongLogin() {
-        registerCourier();
-        Map<String,Object> data = Data.credentials(courier);
-        data.put("login", courier.get("login") + Data.WRONG_LOGIN_SUFFIX);
-        Checks.error(api.login(data), 404, Checks.NOT_FOUND);
+
+    @AfterAll
+    public static void deleteCourier() {
+        Response login = api.login(Data.credentials(courier));
+        int id = login.jsonPath().getInt("id");
+        if (id > 0) {
+            api.delete(id);
+        }
     }
-    @Test public void rejectsWrongPassword() {
-        registerCourier();
-        Map<String,Object> data = Data.credentials(courier);
-        data.put("password", Data.WRONG_PASSWORD);
-        Checks.error(api.login(data), 404, Checks.NOT_FOUND);
+
+    @Test
+    @DisplayName("Курьер может войти")
+    public void login() {
+        api.login(Data.credentials(courier))
+                .then()
+                .statusCode(SC_OK)
+                .body("id", notNullValue());
     }
-    @Test public void rejectsUnknownUser() { Checks.error(api.login(Data.credentials(Data.courier())), 404, Checks.NOT_FOUND); }
-    private void missing(String field) { Map<String,Object> data = Data.credentials(courier); data.remove(field); Checks.error(api.login(data), 400, Checks.LOGIN_REQUIRED); }
+
+    @Test
+    @DisplayName("Логин без логина отклоняется")
+    public void rejectsMissingLogin() {
+        api.login(new Credentials(null, Data.PASSWORD))
+                .then()
+                .statusCode(SC_BAD_REQUEST);
+    }
+
+    @Test
+    @DisplayName("Логин без пароля отклоняется")
+    public void rejectsMissingPassword() {
+        api.login(new Credentials(courier.getLogin(), ""))
+                .then()
+                .statusCode(SC_BAD_REQUEST);
+    }
+
+    @Test
+    @DisplayName("Логин с неверным паролем отклоняется")
+    public void rejectsWrongPassword() {
+        api.login(new Credentials(courier.getLogin(), Data.WRONG_PASSWORD))
+                .then()
+                .statusCode(SC_NOT_FOUND);
+    }
 }

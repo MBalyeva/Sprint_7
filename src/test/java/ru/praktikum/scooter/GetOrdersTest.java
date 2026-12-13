@@ -1,8 +1,15 @@
 package ru.praktikum.scooter;
 
-import org.junit.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
-public class GetOrdersTest {
+public class GetOrdersTest extends CourierFixture {
+
     private final Api api = new Api();
-    @Test public void returnsOrdersList() { Checks.orders(api.orders()); }
+
+    @Test
+    @DisplayName("Список заказов возвращается")
+    public void returnsOrdersList() {
+        Checks.orders(api.orders());
+    }
 }
