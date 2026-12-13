@@ -1,26 +1,31 @@
 package ru.praktikum.scooter;
 
 import java.time.LocalDate;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 public class Data {
-    static final String PASSWORD = "TestPassword123", FIRST_NAME = "Test";
-    static final String DIFFERENT_PASSWORD = "DifferentPassword123", OTHER_FIRST_NAME = "Other";
-    static final String WRONG_PASSWORD = "WrongPassword123", WRONG_LOGIN_SUFFIX = "x";
-    public static Map<String, Object> courier() {
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("login", "test_" + UUID.randomUUID().toString().replace("-", ""));
-        data.put("password", PASSWORD); data.put("firstName", FIRST_NAME); return data;
+    public static final String PASSWORD = "TestPassword123";
+    public static final String FIRST_NAME = "Test";
+    public static final String DIFFERENT_PASSWORD = "DifferentPassword123";
+    public static final String OTHER_FIRST_NAME = "Other";
+    public static final String WRONG_PASSWORD = "WrongPassword123";
+
+    public static Courier courier() {
+        String login = "test_" + UUID.randomUUID().toString().replace("-", "");
+        return new Courier(login, PASSWORD, FIRST_NAME);
     }
-    public static Map<String, Object> credentials(Map<String, Object> courier) {
-        Map<String, Object> data = new LinkedHashMap<>(); data.put("login", courier.get("login")); data.put("password", courier.get("password")); return data;
+
+    public static Credentials credentials(Courier courier) {
+        return new Credentials(courier.getLogin(), courier.getPassword());
     }
-    public static Map<String, Object> order() {
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("firstName", "Test"); data.put("lastName", "Test"); data.put("address", "Test street 1");
-        data.put("metroStation", 4); data.put("phone", "+78003553535"); data.put("rentTime", 1);
-        data.put("deliveryDate", LocalDate.now().plusDays(7).toString()); data.put("comment", "API test"); return data;
+
+    public static Order order(List<String> colors) {
+        return new Order("Test", "Test", "Test street 1", 4,
+                "+78003553535", 1, LocalDate.now().plusDays(7).toString(), "API test", colors);
+    }
+
+    public static Order order() {
+        return order(null);
     }
 }
