@@ -25,8 +25,8 @@ public class LoginCourierTest {
     @AfterAll
     public static void deleteCourier() {
         Response login = api.login(Data.credentials(courier));
-        int id = login.jsonPath().getInt("id");
-        if (id > 0) {
+        Integer id = login.jsonPath().getInt("id");
+        if (id != null && id > 0) {
             api.delete(id);
         }
     }
@@ -43,24 +43,40 @@ public class LoginCourierTest {
     @Test
     @DisplayName("Логин без логина отклоняется")
     public void rejectsMissingLogin() {
-        api.login(new Credentials(null, Data.PASSWORD))
-                .then()
-                .statusCode(SC_BAD_REQUEST);
+        Checks.error(
+                api.login(new Credentials(null, Data.PASSWORD)),
+                SC_BAD_REQUEST,
+                "Недостаточно данных для входа"
+        );
     }
 
     @Test
     @DisplayName("Логин без пароля отклоняется")
     public void rejectsMissingPassword() {
-        api.login(new Credentials(courier.getLogin(), ""))
-                .then()
-                .statusCode(SC_BAD_REQUEST);
+        Checks.error(
+                api.login(new Credentials(courier.getLogin(), "")),
+                SC_BAD_REQUEST,
+                "Недостаточно данных для входа"
+        );
+    }
+
+    @Test
+    @DisplayName("Логин с несуществующим логином отклоняется")
+    public void rejectsWrongLogin() {
+        Checks.error(
+                api.login(new Credentials("nonexistent_" + System.currentTimeMillis(), Data.PASSWORD)),
+                SC_NOT_FOUND,
+                "Учетная запись не найдена"
+        );
     }
 
     @Test
     @DisplayName("Логин с неверным паролем отклоняется")
     public void rejectsWrongPassword() {
-        api.login(new Credentials(courier.getLogin(), Data.WRONG_PASSWORD))
-                .then()
-                .statusCode(SC_NOT_FOUND);
+        Checks.error(
+                api.login(new Credentials(courier.getLogin(), Data.WRONG_PASSWORD)),
+                SC_NOT_FOUND,
+                "Учетная запись не найдена"
+        );
     }
 }

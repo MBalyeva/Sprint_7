@@ -33,13 +33,21 @@ public class Checks {
     public static void statusCode(Response response, int expected) {
         response.then().statusCode(expected);
     }
+
+    @Step("Проверить ошибку: код {expectedCode}, сообщение \"{expectedMessage}\"")
+    public static void error(Response response, int expectedCode, String expectedMessage) {
+        response.then()
+                .statusCode(expectedCode)
+                .body("message", equalTo(expectedMessage));
+    }
+
     @Step("Проверить, что список заказов возвращается")
     public static void orders(Response response) {
         response.then().statusCode(SC_OK).body("orders", notNullValue());
     }
+
     @Step("Проверить успешное создание заказа")
     public static void orderCreated(Response response) {
         response.then().statusCode(SC_CREATED).body("track", notNullValue());
     }
-
 }

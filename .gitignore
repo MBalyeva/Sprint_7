@@ -2,9 +2,9 @@ target/
 .idea/
 *.iml
 allure-results/
-allure-report/
 run-*.log
 cleanup-first-run.log
 allure-build.log
 evidence/
 ACCEPTANCE.md
+.allure/

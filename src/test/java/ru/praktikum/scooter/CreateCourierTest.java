@@ -27,25 +27,27 @@ public class CreateCourierTest extends CourierFixture {
         Courier courier = Data.courier();
         registerForCleanup(courier);
         api.create(courier);
-        api.create(courier)
-                .then()
-                .statusCode(SC_CONFLICT);
+        Checks.error(api.create(courier), SC_CONFLICT, "Этот логин уже используется. Попробуйте другой.");
     }
 
     @Test
     @DisplayName("Нельзя создать курьера без логина")
     public void rejectsMissingLogin() {
-        api.create(new Courier(null, Data.PASSWORD, Data.FIRST_NAME))
-                .then()
-                .statusCode(SC_BAD_REQUEST);
+        Checks.error(
+                api.create(new Courier(null, Data.PASSWORD, Data.FIRST_NAME)),
+                SC_BAD_REQUEST,
+                "Недостаточно данных для создания учетной записи"
+        );
     }
 
     @Test
     @DisplayName("Нельзя создать курьера без пароля")
     public void rejectsMissingPassword() {
-        api.create(new Courier(Data.courier().getLogin(), null, Data.FIRST_NAME))
-                .then()
-                .statusCode(SC_BAD_REQUEST);
+        Checks.error(
+                api.create(new Courier(Data.courier().getLogin(), null, Data.FIRST_NAME)),
+                SC_BAD_REQUEST,
+                "Недостаточно данных для создания учетной записи"
+        );
     }
 
     @Test
